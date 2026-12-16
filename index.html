@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8f6ef">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon180.png">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Indefra</title>
+<style>
+
+:root{--ink:#212421;--paper:#f8f6ef;--muted:#656861;--faint:#e8e7de;--accent:#fa5b36;background:var(--paper);color:var(--ink);font:16px/1.4 Atlas,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}
+button,input{appearance:none;cursor:pointer;background:none;color:inherit;font:inherit;border:0;border-radius:0;padding:0;text-align:left;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{min-height:44px;transition:transform .14s,background .18s}
+button:active{transform:scale(.97)}
+:focus-visible{outline:3px solid #446ec9;outline-offset:3px}
+svg{display:block;flex:none}
+.screen{width:min(100%,520px);margin:auto;min-height:100vh;min-height:100svh;padding:max(18px,env(safe-area-inset-top)) clamp(20px,6.3vw,34px) max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;animation:in .22s ease-out}
+header,.row,.btn,.topic,.choice,.identity,.plain,.field,.track,.status{display:flex;align-items:center;gap:12px}
+header,.row{justify-content:space-between}
+header{height:46px;font-size:15px}
+.identity{font-size:20px;letter-spacing:-.06em;font-weight:600;gap:9px}
+.round,.plain{display:inline-flex;justify-content:center;align-items:center}
+.round{width:44px;height:44px;background:var(--faint);border-radius:50%}
+.plain{font-size:15px;gap:7px}
+h1,h2,.display{font-weight:500;line-height:1.04;letter-spacing:-.055em;text-wrap:balance}
+h1{font-size:clamp(64px,17vw,88px);letter-spacing:-.078em;font-weight:600}
+h2{font-size:clamp(35px,10.5vw,54px)}
+small,.muted,.sub{color:var(--muted);font-size:14px;line-height:1.45}
+.center{text-align:center}
+.poster{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;flex:1;padding:2vh 0;align-content:center;gap:clamp(12px,3vh,28px)}
+.art{width:100%;height:clamp(150px,30svh,310px);overflow:visible}
+.art g{animation:land .52s cubic-bezier(.22,.75,.3,1) backwards}
+.grow{flex:1}
+.stack{display:grid;gap:10px}
+.btn,.choice{padding:16px 21px;min-height:62px;border-radius:18px;font-size:19px;letter-spacing:-.025em;background:var(--faint);width:100%;justify-content:space-between}
+.btn.main{background:var(--ink);color:var(--paper)}
+.main .play{color:#ff7954}
+.btn .count{font-size:14px;color:#cecec6;margin-left:auto}
+.topic{width:100%;min-height:68px;gap:15px;text-align:left}
+.topic+.topic{border-top:1px solid #deded5}
+.topic b{font-size:20px;letter-spacing:-.035em;font-weight:500}
+.topic small{font-size:13px}
+.topic span{flex:1}
+.dots{display:flex;gap:4px;margin-top:5px}
+.dots i{width:8px;height:8px;background:#d9dad1;border-radius:50%}
+.dots .done{background:var(--tone)}
+.detail{margin:auto 0;display:grid;gap:18px;justify-items:center;text-align:center;padding:32px 0}
+.detail p{max-width:31ch;font-size:18px;line-height:1.45}
+.bigicon{width:clamp(106px,21vh,172px);height:auto;animation:in .35s ease-out}
+.track{gap:4px;margin:2px 0 10px}
+.track i{height:7px;flex:1;background:#dedfd6;border-radius:6px;min-width:0}
+.track i.now{background:var(--ink)}
+.track i.past{background:var(--tone)}
+.question{font-size:clamp(26px,7.6vw,37px);line-height:1.14;letter-spacing:-.04em;text-wrap:pretty;overflow-wrap:anywhere}
+.choice{background:#fff;border:1px solid #e3e3da;justify-content:flex-start;font-size:18px;min-height:58px;padding:13px 15px}
+.choice i{font:13px Atlas,Arial;display:grid;place-items:center;border-radius:50%;background:var(--faint);width:29px;height:29px;flex:none}
+.field{border-bottom:2px solid var(--tone);padding-bottom:8px;align-items:baseline}
+.field input{width:100%;min-width:0;font-size:clamp(34px,10vw,52px);letter-spacing:-.05em;cursor:text}
+.field input::placeholder{color:#9e9f95}
+.field span{white-space:nowrap;font-size:20px}
+.field button{flex:none}
+.status{font-size:16px;gap:8px;margin-top:20px}
+.status small{margin-left:auto;white-space:nowrap}
+.good{color:#176653}.wrong{color:#a03922}
+.result{font-size:clamp(32px,9vw,46px);overflow-wrap:anywhere}
+.score{font-size:clamp(72px,21vw,108px);letter-spacing:-.08em}
+.score span{color:#818479;font-size:.55em;letter-spacing:-.06em}
+.summary{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;max-width:320px}
+.summary svg{animation:land .32s ease-out backwards}
+details{margin-top:8px;border-top:1px solid #ddded4;padding:15px 0}
+summary{cursor:pointer}
+article{display:grid;gap:9px;margin:28px 0}
+@media(max-width:355px){.btn{font-size:17px;padding-inline:14px;gap:7px}.btn .count{font-size:12px}.choice{font-size:16px}.dots{gap:2px}.dots i{width:6px;height:6px}}
+@media(hover:hover){.choice:hover,.topic:hover,.btn:not(.main):hover{background:#dfdfd5}.main:hover{background:#353b34}.plain:hover{text-decoration:underline}}
+@media(min-width:740px){.screen{min-height:min(100svh,880px);padding-top:32px;padding-bottom:32px}body{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;min-height:100svh}}
+@media(max-height:720px){.screen{gap:9px}.art{height:24svh}.poster{padding:6px 0}.btn,.choice{min-height:51px;padding:11px 15px}.question{font-size:26px}.topic{min-height:59px}}
+@keyframes in{from{opacity:0;transform:translateY(5px)}}
+@keyframes land{from{opacity:0;transform:translateY(-12px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Lange svar skal kunne ombrydes på de smalle telefonskærme. */
+.screen,.stack,.choice,.field,.detail,.topic span,article{min-width:0}
+.stack,.detail,article{grid-template-columns:minmax(0,1fr)}
+.choice,.result,.detail,.question,article{overflow-wrap:anywhere;hyphens:auto}
+header small{white-space:nowrap}
+.screen [tabindex="-1"]:focus{outline:none}
+.track progress{width:100%;height:8px;accent-color:var(--ink);border:0}
+.track progress::-webkit-progress-bar{background:var(--faint);border-radius:8px}
+.track progress::-webkit-progress-value{background:var(--ink);border-radius:8px}
+#msg{color:#a03922}
+#msg:empty{display:none}
+summary{min-height:44px}
+article .result{font-size:clamp(23px,6.4vw,32px)}
+@media(max-width:370px){
+ header,.row{gap:7px}
+ .topic{gap:10px}
+ .topic b{font-size:18px}
+ .topic small{font-size:12px}
+ .score{font-size:60px}
+ .stack{gap:8px}
+}
+@media(max-height:680px){
+ .screen{padding-block:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-bottom))}
+ .question{font-size:24px}
+ .result{font-size:28px}
+ .track{margin:0}
+ .status{margin-top:8px}
+ .choice{padding:9px 12px}
+}
+</style></head>
+<body><main id="app"></main><script src="./start.js"></script></body></html>

@@ -476,13 +476,12 @@ function nextThought(){
 function home(){
  stopStory()
  stopClock();match=null
- const n=active().filter(weak).length,stats=forestStats()
- view('<header class="mast"><div class="identity">Dinesen Academy</div>'+btn(icon('stats',17)+'Fremskridt','progress()','plain')+'</header>'+
+ const stats=forestStats()
+ view('<header class="mast"><div class="identity">Dinesen Academy <span class="edition">v1.0</span></div>'+btn(icon('stats',17)+'Fremskridt','progress()','plain')+'</header>'+
  '<div class="poster">'+grove(stats,true)+'<div class="forestLabel"><h1>'+(stats.trees?'Du har plantet '+treeCount(stats.trees)+'.':sproutLabel)+'</h1>'+(stats.trees?'':'<p>Hvert rigtigt svar planter et træ i din skov.</p>')+'<span class="forestQuestion">'+nextThought()+'</span></div></div><div class="stack playMenu">'+
  btn('<svg class="play" width="18" height="20" viewBox="0 0 18 20" fill="currentColor"><path d="M1 1Q1 0 3 1L17 9Q18 10 17 11L3 19Q1 20 1 18Z"/></svg> Hurtig quiz <span class="count">10 spørgsmål</span>','start(0)','btn main quick')+
  btn('Vælg emne'+icon('go'),'menu()','btn subjects')+(active().some(x=>customerLines[x.code])?btn('Kundens spørgsmål'+icon('go'),'customers()','btn clientQuiz'):'') +btn('Duel · 2 spillere'+icon('go'),'duelMenu()','btn twoPlayers')+modeSwitch()+
- (n?btn(icon('retry',17)+'Træn fejl ('+n+')','start(2)','plain'):'')+
- '<div class="foot">'+btn('Se intro','playStory()','plain')+btn(esc(profiles[current]),'profileMenu()','plain')+'</div></div>')
+ '<div class="foot">'+btn('Se intro igen','playStory()','plain')+btn(esc(profiles[current]),'profileMenu()','plain')+'</div></div>')
  const bubble=app.querySelector('.forestQuestion')
  bubble?.addEventListener('animationiteration',()=>{bubble.textContent=nextThought()})
 }

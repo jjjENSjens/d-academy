@@ -1,3 +1,4 @@
+// d-academy · Quiz og fremskridt
 window.academyData.storyPages=[[0,"Et lille frø","En fugl flyver over skoven ved Jels. Fra næbbet falder et lille douglasfrø."],[4,"Det første spørgsmål","Hjælp træet med at gro ved at svare rigtigt på spørgsmål om Dinesen."],[9,"Det spirer","Rigtigt! Du har plantet dit første træ."],[13.5,"Skoven vokser","Hvert rigtigt svar giver endnu et træ til din skov."],[19,"Hvad vil du prøve?","Vælg et emne, tag en hurtig quiz eller spil en duel. Du kan spille med eller uden svarmuligheder."]];
 const {bank,topics,customerLines,storyPages,summaries}=window.academyData
 delete window.academyData

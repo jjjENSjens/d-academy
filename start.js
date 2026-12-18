@@ -1,3 +1,4 @@
+// d-academy · Adgang og offlinebrug
 'use strict'
 function lockApp(){
  document.querySelector('main').replaceChildren()

@@ -1,3 +1,4 @@
+window.academyData.storyPages=[[0,"Et lille frø","En fugl flyver over skoven ved Jels. Fra næbbet falder et lille douglasfrø."],[4,"Det første spørgsmål","Hjælp træet med at gro ved at svare rigtigt på spørgsmål om Dinesen."],[9,"Det spirer","Rigtigt! Du har plantet dit første træ."],[13.5,"Skoven vokser","Hvert rigtigt svar giver endnu et træ til din skov."],[19,"Hvad vil du prøve?","Vælg et emne, tag en hurtig quiz eller spil en duel. Du kan spille med eller uden svarmuligheder."]];
 const {bank,topics,customerLines,storyPages,summaries}=window.academyData
 delete window.academyData
 const app=document.querySelector('main'),key='indefra-lock-v1',num=x=>x.toLocaleString('da-DK',{maximumFractionDigits:3})
@@ -81,7 +82,6 @@ function art(n,size=50,c=''){
  return '<span aria-hidden="true" class="drawing '+c+'" style="--diam:'+size+'px;'+zoom+'background-position:'+((cell%5)*25)+'% '+(Math.floor(cell/5)*25)+'%"></span>'
 }
 const mark=(i,size,c='')=>art(i+10,Math.max(28,size),c)
-let introTimer=null
 function renamePlayer(raw){
  const name=raw.trim()
  if(!name||profiles.some((n,i)=>i!==current&&name.toLowerCase()===n.toLowerCase()))return window.alert('Skriv et unikt navn.')
@@ -95,6 +95,17 @@ function identify(){
 }
 // Fortællingen har sit eget ur. Den læser profilen uden at registrere svar.
 const storyLength=24.5
+const founding=bank.find(x=>x.code==='H001')
+// Et guidet svar giver højst ét træ pr. profil og påvirker ikke træningsstatistikken.
+function answerIntro(){
+ const s=story
+ if(!s||s.page!==1)return
+ if(!forestStats().trees){
+  db.introTree=true
+  if(!warning)try{localStorage.setItem(profileKey(),JSON.stringify(db))}catch{warning=temporary}
+ }
+ storyStep(1,true)
+}
 if(window.addEventListener)window.addEventListener('hashchange',()=>{if(window.location.hash==='#intro'&&!match&&profiles[current]!=='Min profil'&&app.querySelector('.poster'))playStory()})
 let story=null
 const storyKey=()=>profileKey()+'-story-1'
@@ -108,60 +119,70 @@ function storyFrame(t){
  while(i&&t<storyPages[i][0])i--
  return i
 }
-function inkTree(seed,height){
- let z=seed+87
- function rand(){z=z*16807%2147483647;return z/2147483647}
- const path=(d,c,w)=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" fill="none"/>'
- const n=Math.round(height/11),k=height/150
- let out='<path fill="#cb9b55" stroke="#483f29" stroke-width="1.2" d="M-5 1 Q-2 -18 0 -'+height+' Q2 -19 5 1Z"/>'
- for(let i=0;i<5;i++)out+=path('M'+(rand()*7-3.5)+' 0 L0 '+(-height*rand()),'#614b32',.6)
- for(let j=1;j<=n;j++)for(const side of [-1,1]){
-  const f=j/n,len=side*height*(.06+.29*f)*(.72+rand()*.36),y=height*(f*.8-.98)+rand()*3
-  const p=u=>[len*u,y+Math.abs(len)*(.36*u*u-.22*u+.17*f*u)-Math.sin(3*u)*2]
-  let stem='M'+p(0),needles=['','','']
-  for(let m=1;m<=14;m++){
-   const u=m/14,[x,b]=p(u)
-   stem+=' L'+x+','+b
-   const dy=(rand()*7+4)*(.6+k*.4)*(1-u*.4),dx=side*(2+rand()*5)
-   for(let v=-1;v<=1;v+=2){
-    const end=[x+dx,b+dy*v-2]
-    needles[v===1?0:1]+='M'+x+','+b+' L'+end
-    for(let a=1;a<4;a++){
-     const px=x+dx*a/4,py=b+(end[1]-b)*a/4
-     needles[Math.floor(rand()*3)]+='M'+px+','+py+' l'+side*(1+rand()*3)+','+(v*rand()*4-1)
-    }
-   }
-  }
-  out+=path(stem,'#443f26',1.6)+needles.map((d,i)=>path(d,['#164832','#407438','#87913a'][i],[1.45,1.3,.8][i])).join('')
+// Træets konturer i tegningens eget koordinatsystem.
+function oldTree(){
+ let n=77
+ const rnd=()=>((n=n*16807%2147483647)/2147483647)
+ let hair='',bark=''
+ for(let i=0;i<78;i++){
+  const a=1.98+3.99*rnd(),x=255+115*Math.cos(a),y=317+103*Math.sin(a)
+  if(x>210&&y>326)continue
+  const dx=Math.cos(a)*(.4+rnd())*37,dy=Math.sin(a)*(.6+rnd())*31
+  hair+='<path d="M'+[x,y]+' l'+[dx,dy]+' l'+[dx*.6+20*rnd()-10,dy-9]+' l'+[dx*.6,dy*.4+7]+'" stroke-width="'+(2+rnd()*5)+'" opacity="'+(.32+rnd()*.65)+'"/>'
  }
- return out
+ for(let i=0;i<42;i++){
+  const x=168+rnd()*136,l=30+rnd()*144
+  bark+='<path d="M'+[x,602+rnd()*6]+' q'+[rnd()*29-7,-l*.5,233*.13-x*.13,-l]+'" stroke="'+(i%3?'#142d24':'#9acb8b')+'" stroke-width="'+(2+rnd()*8)+'" opacity=".34"/>'
+ }
+ return `<g transform="translate(-250 -615)" stroke="#101f19" stroke-width="5">
+ <path fill="#426d52" d="M192 248Q264 165 233 48Q254 22 277 35Q285 157 265 207Q322 135 314 47Q331 32 355 46L353 128L318 246Z"/>
+ <path stroke="#20382c" stroke-width="13" d="M239 54Q272 169 214 223M271 52L264 139L245 211M332 58L328 115L291 206M347 67L342 125L310 201"/>
+ <path stroke="#9cca8b" stroke-width="4" d="M251 55L256 125L231 207M276 42L270 136M320 58Q330 118 278 214M350 68L339 150"/>
+ <path fill="#577f5d" d="M158 591Q200 450 140 384Q95 303 159 239L208 211L222 228L241 202L278 216L296 229L321 211Q375 220 372 297Q370 390 315 433Q295 464 313 611L237 618L201 605L181 612Z"/>
+ <path fill="#234533" stroke="none" d="M177 607Q215 461 145 374L178 398L207 496L197 594L219 610L236 471L242 612L258 594L281 435L269 608L231 615Z"/>
+ ${bark}
+ <path d="M153 583Q201 448 122 355M176 612Q212 509 178 421M203 600L214 486L222 593M262 610L277 451M309 605Q279 387 349 397M306 466l30-23 23 10m-29-8 9-16 32 12" />
+ <g id="twigHair">${hair}<path stroke-width="7" d="M165 364l-61 16-23 31M156 333l-71-47-51 28M154 250l-51-51-25 8-11-34-22 8M173 224l-43-64-7-40m9 37 25-42M338 233l26-38 7-25M365 270l27-14 15 11"/></g>
+ <g fill="#89b77b"><path d="M232 45Q249 19 278 34Q273 54 241 51Z M313 47Q335 26 355 44Q346 62 321 54Z"/>
+ <path stroke-width="2" d="M243 47q-1-12 25-10q4 8-18 10M323 48q8-11 24-4q-5 8-20 6"/></g>
+ <g id="treeEyes" fill="#85b47b"><path d="M209 292Q202 250 242 249Q274 249 269 290Q259 327 216 303Z M282 280Q283 245 318 251Q345 260 332 292Q302 313 285 290Z"/>
+ <g id="treeGaze" fill="#070e0a" stroke="none"><circle cx="238" cy="280" r="15"/><circle cx="307" cy="278" r="14"/></g></g>
+ <path id="sleepEyes" d="M211 277q26 26 56 1M284 276q22 24 48-1"/>
+ <g id="treeSmile"><path fill="#080d09" d="M201 324Q242 392 322 357Q301 443 219 390Q199 368 201 324Z"/>
+ <path fill="#89ba7d" d="M224 359l13 6-35 52-12-11Z M239 366l12 6-26 57-16-7Z M282 370l14-4 2 62-16 2Z M302 364l12-5 6 49-13 3Z"/></g>
+ <g id="treeNose"><path fill="#477455" d="M273 299Q353 289 383 392L346 398Q331 343 268 344L258 332"/>
+ <path d="M266 314L308 317Q352 323 371 391M268 326L310 330L344 355" stroke-width="8" opacity=".67"/>
+ <path stroke="#91be83" d="M282 304Q355 298 379 391M279 339Q332 337 348 386"/>
+ <ellipse cx="363" cy="393" rx="21" ry="9" fill="#90be81" transform="rotate(-8 363 393)"/></g></g>`
 }
 function storyDrawing(){
- const trees=[[33,159,78],[300,161,96],[75,172,102],[258,178,78],[112,159,61],[222,150,62],[25,210,63],[322,211,51],[97,216,44]]
- return `<svg id="storyScene" viewBox="0 0 350 248" aria-hidden="true" fill="none" stroke="#303c2b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+ const trees=[[14,161,96],[52,153,129],[307,159,137],[268,173,104],[128,157,83],[344,171,97],[32,215,75],[309,217,58],[147,219,47]]
+ const pine=h=>`<g transform="scale(${h/100})" stroke-width="1.8"><path fill="#447856" d="M0-102L-12-74L-5-77L-21-54L-10-57L-28-32L-13-36L-32-11L-3-18L-3 0H3L3-18L31-9L14-34L25-30L10-57L20-53L5-78L11-73Z"/><path d="M0 0L-1-95M-23-18L0-33L23-17M-18-39L0-53L18-38M-11-60L0-71L13-60"/><path stroke="#94bf83" d="M-23-24L-7-36M-14-45L-4-55M-6-69L0-84M4-46L15-35"/></g>`
+ return `<svg id="storyScene" viewBox="0 0 350 248" aria-hidden="true" fill="none" stroke="#132e22" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
  <defs>
- <filter id="pencil" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency=".39" numOctaves="2" seed="3" result="grain"/><feDisplacementMap in="SourceGraphic" in2="grain" scale="1.7"/></filter>
+ <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".35" numOctaves="2" result="fibres"/><feDisplacementMap in="SourceGraphic" in2="fibres" scale="1.45"/></filter>
+ <filter id="paperGrain"><feTurbulence type="fractalNoise" baseFrequency=".68" numOctaves="3" stitchTiles="stitch"/></filter>
  </defs>
- <g filter="url(#pencil)">
- <circle cx="266" cy="63" r="28" fill="#efcf72" stroke="#d7a348"/>
- <path stroke="#b09b5b" stroke-width="1" d="M266 23v-9m-29 20-7-8m-4 35-12-2m89 3 12-1m-21-26 8-7m-65 63-7 6m62-5 7 6"/>
- <path stroke="#84935a" stroke-width="1.2" d="M6 156 Q77 126 186 157 T342 142 M9 192 Q136 147 332 196 M18 216 Q101 191 201 213 T337 217"/>
- <path stroke="#b79145" stroke-width="2.1" pathLength="100" id="trail" d="M171 202 C225 180 323 212 264 224 S159 212 140 245"/>
- ${trees.map(([x,y,h],i)=>'<g transform="translate('+x+' '+y+')"><g id="fir'+i+'">'+inkTree(i,h)+'</g></g>').join('')}
- <g transform="translate(170 200)">
- <path d="M-50 4q48-8 92-1m-80 5 41-3m10 3 17-2" stroke="#b7984a"/>
- <g id="mainFir">${inkTree(10,169)}</g>
- <g id="shoot"><path fill="#a0ab47" d="M0 0Q-1-26-18-27Q-30-27-33-14Q-19-20-13-15Q-2-10 0 0Q2-38 28-40Q32-22 16-23Q5-24 0 0Z"/><path stroke="#367738" d="M0 0Q0-29 24-37M0 0Q-8-28-28-19"/></g>
- </g>
+ <path fill="#89bf80" stroke="none" d="M2 5L348 2L347 244L4 246Z"/>
+ <g filter="url(#ink)">
+ <circle cx="277" cy="46" r="27" stroke="none" fill="#e1df9d"/>
+ <path stroke="#3b734e" d="M4 151Q90 119 172 149T346 127M6 169Q89 147 200 162T346 151M4 225Q86 205 171 217T346 214"/>
+ <g opacity=".43">${[10,36,61,92,122,236,255,288,319,333].map((x,i)=>'<g transform="translate('+x+' 157)">'+pine(29+(i*17)%42)+'</g>').join('')}</g>
+ ${trees.map(([x,y,h],i)=>'<g transform="translate('+x+' '+y+')"><g id="fir'+i+'">'+pine(h)+'</g></g>').join('')}
+ <path id="trail" stroke="#d4df9b" stroke-width="4" pathLength="100" d="M214 206C302 196 310 219 213 225Q155 230 166 243"/>
+ <path stroke="#3d6947" d="M29 211l98-3-43 7 62-3M171 207l89-3-51 7 42-1M171 204l-8-10 12 7 3-15m70 15 7-11-3 11 15-6"/>
+ <g transform="translate(88 209)"><g id="witness">${oldTree()}</g></g>
+ <g transform="translate(209 205)"><g id="mainFir">${pine(169)}</g>
+ <g id="shoot"><path fill="#b9d180" d="M-3 0Q-1-100-61-65Q-45-127-3-79Q8-124 51-122Q36-87 18-88Q3-75 3 0Z"/>
+ <path d="M0-1Q-1-98-53-74M0-59Q9-102 44-117M-31-85L-42-92M18-98L23-111"/>
+ <path fill="#d5aa5a" d="M29-119Q53-139 54-114Q46-123 29-119Z"/></g></g>
  <g id="bird"><path fill="#eed08e" d="M-3-7Q13-21 25-7L32-4L24-2Q15 16-6 10L-31 16L-19 6L-34 2L-15 0Z"/>
  <path d="M-16 5Q-4 6 10 0M16-8l1 .2" stroke-width="2.6"/>
  <path d="M7 10l-6 7m-3-7-6 6"/>
  <g id="wing"><path d="M8 0Q-7-25-37-29L-29-21L-39-21L-27-13L-33-12Q-12 5 8 0Z" fill="#9aa765"/>
  <path stroke="#395c37" d="M2-1L-30-24M-4-1L-32-18M-9-1L-27-10M1-4L-18-21"/></g></g>
  <g id="seed"><path fill="#ab6732" d="M0-6Q-10 4 0 6Q9 3 0-6Z"/><path fill="#f3d7a4" d="M0-4Q-4-24 10-19L2-3Z"/></g>
- <g id="reply"><path d="M91 46Q92 37 112 37L219 37Q246 35 242 71L239 88Q238 99 216 98L181 98L167 115L163 98L113 99Q90 99 91 79Z" fill="#fffdf5"/>
- <text id="replyText" x="166" y="81" font-size="37" text-anchor="middle" fill="#244734" stroke="none" font-family="Atlas, sans-serif">?</text></g>
- </g></svg>`
+ </g><rect x="4" y="5" width="342" height="238" filter="url(#paperGrain)" opacity=".18" stroke="none"/></svg>`
 }
 function drawStory(t){
  const s=story
@@ -169,37 +190,60 @@ function drawStory(t){
  const page=storyFrame(t),id=n=>document.getElementById(n)
  if(page!==s.page){
   s.page=page
-  id('storyText').innerHTML='<small><span class="magister">Dinesen Academy</span>　'+(page+1)+' / 5</small><h2>'+storyPages[page][1]+'</h2><p>'+storyPages[page][2]+'</p>'
-  id('storyNext').textContent=page===4?'Til menuen':'Næste'
+  const challenge=page===1
+  id('storyHello').hidden=page!==0
+  if(s.hintTimer!=null)clearTimeout(s.hintTimer)
+  const body=challenge?'<div class="practice"><small>Øverunde</small><p>'+storyPages[1][2]+'</p><h2 class="question">'+esc(founding.q)+'</h2>'+
+   btn('<i aria-hidden="true">A)</i>'+esc(founding.a),'answerIntro()','choice','A) '+esc(founding.a))+
+   '<div id="practiceHint" role="status"></div></div>':
+   '<h2>'+storyPages[page][1]+'</h2><p>'+storyPages[page][2]+'</p>'
+  id('storyText').innerHTML=body
+  if(challenge)s.hintTimer=setTimeout(()=>{
+   if(story===s&&s.page===1)id('practiceHint').textContent='Tryk på det rigtige svar for at komme videre.'
+  },6000)
+  id('storyScene').classList.toggle('challenge',challenge)
+  id('storyNext').style.visibility=challenge?'hidden':''
+  id('storyNext').textContent=page===4?'Gå til Dinesen Academy':'Næste'
   id('storyPrev').disabled=!page
  }
- id('storyMeter').value=t
- if(s.reduced)t=([2.4,8.5,13.4,18.9,24])[page]
+ id('storyMeter').value=page+1
+ if(s.reduced||s.paused)t=([2.15,8.5,12,18.9,24])[page]
  const attr=(name,k,v)=>id(name).setAttribute(k,v)
  const move=(name,v)=>attr(name,'transform',v)
  const show=(name,v)=>attr(name,'opacity',clampStory(v))
- const fly=clampStory(t/3.6),drop=easeStory((t-1.6)/2)
- move('bird','translate('+(-48+424*fly)+' '+(72-26*Math.sin(fly*Math.PI))+')')
- move('wing','rotate('+(8+Math.sin(t*12)*26)+')')
- show('bird',(3.6-t)*4)
- move('seed','translate('+(t<1.6?-18+424*fly:170+Math.sin(drop*7)*12)+' '+(t<1.6?73-26*Math.sin(fly*Math.PI):47+148*drop)+') rotate('+(drop*310)+')')
- show('seed',(4-t)*3)
- show('reply',Math.min((t-4)*3,(9.3-t)*3))
- const words=t<7.2?'?':'27 °C'
- if(id('replyText').textContent!==words)id('replyText').textContent=words
- move('shoot','scale('+easeStory((t-3.3)/1.4)+')')
- show('shoot',(10.6-t)*1.5)
- const growth=easeStory((t-9.2)/3.7)
- move('mainFir','scale('+(.1+.9*growth)+')')
- show('mainFir',(t-9.2)*2)
+ const u=t-storyPages[page][0],sin=Math.sin
+ const fall=easeStory((t-1.6)/1.95),rise=easeStory((t-9)/1.95)
+ const landing=easeStory(u/2.5),finale=page===4
+ const lean=[-2+fall*8,6+6*easeStory(u/1.3),12-13*rise,-1+2*sin(u*3),-2*landing][page]
+ const lookY=[-9+fall*18,9,9-12*rise,-4+4*sin(3*u),-10][page]
+ const lookX=finale?10-8*landing:page===3?9*sin(u*2.7):10
+ move('witness','rotate('+lean+') scale(.305)')
+ move('treeGaze','translate('+lookX+' '+lookY+')')
+ const shut=(u>1.3&&u<1.46)||(u>3.1&&u<3.27)
+ show('treeEyes',shut?0:1);show('sleepEyes',shut?1:0)
+ move('treeNose','rotate('+(3*sin(6*u)+3*sin(3*u))+' 272 319)')
+ move('twigHair','rotate('+(sin(4*u)*2.3)+' 255 314)')
+ move('treeSmile','translate(0 '+(3*sin(4*u))+')')
+ const fly=clampStory(t/3.6),bx=-42+493*fly,by=79-35*sin(fly*Math.PI)
+ const perchX=106,perchY=23
+ move('bird',finale?'translate('+(390+(perchX-390)*landing)+' '+(perchY+66*(1-landing)+8*sin(landing*Math.PI))+') scale(-.71 .71)':'translate('+bx+' '+by+') scale(.85)')
+ move('wing','rotate('+(finale?(8+sin(t*16)*31)*(1-easeStory((landing-.7)/.3))-36*easeStory((landing-.7)/.3):8+sin(t*16)*31)+')')
+ show('bird',finale?1:(3.4-t)*5)
+ move('seed','translate('+(t<1.6?bx+26:203+6*fall+sin(fall*9.425)*13)+' '+(t<1.6?by-1:44+156*fall)+') rotate('+(fall*310)+')')
+ show('seed',(9.6-t)*2)
+ move('shoot','rotate('+(sin(u*4)*4)+' 0 0) scale('+rise+')')
+ show('shoot',(14.2-t)*1.6)
+ const growth=easeStory((t-13.5)/1.65)
+ move('mainFir','scale('+growth+')')
  attr('trail','stroke-dasharray',100*easeStory((t-13.6)/3.4)+' 101')
-
  for(let i=0;i<9;i++){
-  const g=easeStory((t-13.6-i*.61)/1.2)
-  move('fir'+i,'scale('+g+')')
+  const g=easeStory((t-13.6-i*.51)/1.05)
+  move('fir'+i,'rotate('+(2.2*sin(2*t+i))+') scale('+g+')')
  }
+
 }
 function stopStory(){
+ if(story?.hintTimer!=null)clearTimeout(story.hintTimer)
  if(story?.frame!=null)cancelAnimationFrame(story.frame)
  story=null
 }
@@ -208,23 +252,20 @@ function storyTick(now){
  const s=story
  if(s.last!=null&&!document.hidden)s.time+=Math.min(.15,(now-s.last)/1000)
  s.last=now
- if(s.time>=storyLength)return finishStory()
+ const end=(storyPages[s.page+1]?.[0]??storyLength)-.001
+ s.time=Math.min(s.time,end)
  drawStory(s.time)
- s.frame=requestAnimationFrame(storyTick)
+ s.frame=s.time<end?requestAnimationFrame(storyTick):null
 }
-function storyPause(){
+function storyStep(dir,answered=false){
  const s=story
- if(!s)return
- s.paused=!s.paused
- document.getElementById('storyPause').textContent=s.paused?'Afspil':'Pause'
- if(s.paused)cancelAnimationFrame(s.frame)
- else{s.last=null;s.frame=requestAnimationFrame(storyTick)}
-}
-function storyStep(dir){
- const next=Math.max(0,story.page+dir)
+ if(!s||(s.page===1&&dir>0&&!answered))return
+ const next=Math.max(0,s.page+dir)
  if(next===storyPages.length)return finishStory()
- story.time=storyPages[next][0];story.last=null
- drawStory(story.time)
+ if(s.frame!=null)cancelAnimationFrame(s.frame)
+ s.time=storyPages[next][0];s.last=null
+ drawStory(s.time)
+ if(!s.paused)s.frame=requestAnimationFrame(storyTick)
 }
 function finishStory(){
  stopStory()
@@ -235,11 +276,10 @@ function finishStory(){
 function playStory(){
  stopStory()
  const reduced=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
- const {trees,at}=forestStats()
  story={page:-1,paused:reduced,reduced,time:0,last:null}
- view('<header>'+btn('Spring over','finishStory()','plain')+'<button id="storyPause" onclick="storyPause()" class="plain">'+(reduced?'Afspil':'Pause')+'</button></header>'+
- '<div class="tale"><div class="byline">'+art(at,48)+'<span>Hej, '+esc(profiles[current])+'<small>'+(at?stages[at]:sproutLabel)+' · '+treeCount(trees)+'</small></span></div>'+storyDrawing()+
- '<div id="storyText" aria-live="polite"></div></div><progress id="storyMeter" max="'+storyLength+'" value="0" aria-label="Intro"></progress>'+
+ view('<header>'+btn('Spring over','finishStory()','plain')+'</header>'+
+ '<div class="tale"><div id="storyHello" class="byline magister">Hej '+esc(profiles[current])+'</div>'+storyDrawing()+
+ '<div id="storyText" aria-live="polite"></div></div><progress id="storyMeter" max="'+storyPages.length+'" value="0" aria-label="Intro"></progress>'+
  '<div class="row"><button id="storyPrev" class="plain" onclick="storyStep(-1)">Forrige</button><button id="storyNext" class="plain" onclick="storyStep(1)">Næste</button></div>')
  if(typeof requestAnimationFrame!=='function')return
  drawStory(0)
@@ -250,15 +290,7 @@ function welcome(){
  if(profiles[current]==='Min profil')return identify()
  if(window.location?.hash==='#intro'||!storySeen())return playStory()
  const stats=forestStats()
- view('<div class="welcome"><small class="magister">Dinesen Academy</small><h2>Hej, '+esc(profiles[current])+'</h2>'+grove(stats)+'<h3>'+(stats.trees?treeCount(stats.trees):sproutLabel)+'</h3><p>Hvert rigtigt svar planter et træ i din skov.</p>'+btn('Gå til menuen '+icon('go',16),'home()','plain')+'</div>')
- if(typeof setTimeout==='function'){
-  introTimer=setTimeout(()=>{
-   const el=app.querySelector('.welcome')
-   if(!el)return
-   el.classList.add('out')
-   introTimer=setTimeout(home,window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?0:450)
-  },2800)
- }
+ view('<div class="welcome"><h2 class="magister">Hej '+esc(profiles[current])+'</h2>'+grove(stats)+'<h3>'+(stats.trees?treeCount(stats.trees):sproutLabel)+'</h3><p>Hvert rigtigt svar planter et træ i din skov.</p>'+btn('Gå til Dinesen Academy '+icon('go',16),'home()','plain')+'</div>')
 }
 const btn=(label,fn,c='btn',aria='')=>'<button type="button" class="'+c+'" onclick="'+fn+'" '+(aria?'aria-label="'+aria+'"':'')+'>'+label+'</button>'
 const action=(label,fn,primary=true)=>btn(label+icon('go'),fn,primary?'btn main':'btn')
@@ -280,11 +312,12 @@ const answerMode=mode=>mode?'Uden svarmuligheder':'Med svarmuligheder'
 function questionText(x,withoutOptions){
  return withoutOptions?x.q.replace('Hvilken af disse træsorter','Hvilken træsort'):x.q
 }
+const duelSeconds=withoutOptions=>withoutOptions?30:20
 function duelMenu(){
  stopClock()
  match=null
  const how=recall?'Skriv et kort svar, og tryk på »Send svar«, før tiden løber ud. Når begge har spillet, vurderer I sammen de svar, der er formuleret anderledes end facit.':'Vælg et svar inden tiden løber ud. I ser først facit, når begge har spillet.'
- view(header('Duel')+'<h2>To om én skærm</h2><b>'+answerMode(recall)+'</b><p>I får de samme 25 spørgsmål i forskellig rækkefølge. Giv skærmen videre efter første tur.</p><p>'+how+'</p><small>20 sekunder pr. spørgsmål. Et rigtigt svar giver 100 point og op til 20 ekstra for fart. Forkert svar eller udløbet tid giver 0.</small>'+
+ view(header('Duel')+'<h2>To om én skærm</h2><b>'+answerMode(recall)+'</b><p>I får de samme 25 spørgsmål i forskellig rækkefølge. Giv skærmen videre efter første tur.</p><p>'+how+'</p><small>'+duelSeconds(recall)+' sekunder pr. spørgsmål. Et rigtigt svar giver 100 point og op til 20 ekstra for fart. Forkert svar eller udløbet tid giver 0.</small>'+
  (active().length<25?'<p>Der skal være mindst 25 spørgsmål til en duel.</p>':
  `<form class="editor" onsubmit="event.preventDefault();setupDuel(this.elements.one.value,this.elements.two.value)">
  <datalist id="duelProfiles">${profiles.map(name=>'<option value="'+esc(name)+'"></option>').join('')}</datalist>
@@ -308,25 +341,43 @@ function setupDuel(a,b){
 function ready(){
  const m=match
  m.deck=shuffle(m.cards)
- view(header('Duel · '+(m.p+1)+' af 2','exitDuel()')+'<div class="detail">'+mark(m.p,108)+'<small>'+(m.p?'Giv skærmen videre til':'Første spiller')+'</small><h2>'+esc(m.names[m.p])+'</h2><p>25 spørgsmål · 20 sekunder pr. svar</p><small>'+answerMode(m.recall)+'</small></div>'+action('Start min tur','duelAsk()'),m.p)
+ view(header('Duel · '+(m.p+1)+' af 2','exitDuel()')+'<div class="detail">'+mark(m.p,108)+'<small>'+(m.p?'Giv skærmen videre til':'Første spiller')+'</small><h2>'+esc(m.names[m.p])+'</h2><p>25 spørgsmål · '+duelSeconds(m.recall)+' sekunder pr. svar</p><small>'+answerMode(m.recall)+'</small></div>'+action('Start min tur','duelAsk()'),m.p)
 }
-function exitDuel(){
- if(window.confirm('Afslut duellen og kassér begge spilleres point?'))home()
+function exitPrompt(duel){
+ const dialog=document.createElement('dialog')
+ dialog.className='exitPrompt'
+ dialog.setAttribute('aria-labelledby','exitTitle')
+ dialog.setAttribute('aria-describedby','exitNote')
+ const text=duel?'Begge spilleres point går tabt.':'Dine besvarede spørgsmål tæller stadig med i dine fremskridt.'
+ dialog.innerHTML='<form method="dialog"><h2 class="magister" id="exitTitle">Afslut '+(duel?'duellen':'runden')+'?</h2><p id="exitNote">'+text+'</p><button class="btn" autofocus value="resume">Spil videre</button><button class="btn" value="exit">Afslut '+(duel?'duellen':'runden')+'</button></form>'
+ const timed=duel&&clock!==null?match:null
+ if(timed)timed.pausedAt=performance.now()
+ dialog.onclose=()=>{
+  dialog.remove()
+  if(timed){
+   timed.deadline+=performance.now()-timed.pausedAt
+   delete timed.pausedAt
+  }
+  if(dialog.returnValue==='exit')home()
+ }
+ app.appendChild(dialog)
+ dialog.showModal()
 }
+function exitDuel(){exitPrompt(true)}
 function duelAsk(){
  stopClock()
  const m=match,j=m.results[m.p].length,x=m.deck[j]
- const token=++m.turn
+ const token=++m.turn,seconds=duelSeconds(m.recall)
  m.options=m.recall?[]:shuffle(x.opts)
  const input=m.recall?
  '<form class="editor" onsubmit="event.preventDefault();duelAnswer('+token+',0,this.elements.response.value)"><input id="duelResponse" name="response" type="text" enterkeyhint="send" autocomplete="off" autocorrect="off" maxlength="220" aria-label="Dit svar" placeholder="Skriv et kort svar" required><button type="submit" class="btn main">Send svar'+icon('go')+'</button></form>':
  '<div class="stack">'+m.options.map((v,i)=>btn('<i>'+'ABCDE'[i]+'</i>'+esc(v),'duelAnswer('+token+','+i+')','choice')).join('')+'</div>'
  view('<header>'+mark(m.p)+'<b class="player">'+esc(m.names[m.p])+'</b><small>'+(j+1)+' / 25</small>'+btn(icon('close'),'exitDuel()','round','Afslut duel')+'</header>'+
- '<div class="timer"><progress max="20000" value="20000" id="timebar"></progress><b id="seconds">20 s</b></div><small>'+topics[x.t]+' · '+x.tag+'</small><h2 class="question">'+questionText(x,m.recall)+'</h2>'+input+btn('Pas','duelAnswer('+token+',-1)','plain'),x.t)
+ '<div class="timer"><progress max="'+seconds*1000+'" value="'+seconds*1000+'" id="timebar"></progress><b id="seconds">'+seconds+' s</b></div><small>'+topics[x.t]+' · '+x.tag+'</small><h2 class="question">'+questionText(x,m.recall)+'</h2>'+input+btn('Pas','duelAnswer('+token+',-1)','plain'),x.t)
  if(m.recall)app.querySelector('#duelResponse')?.focus({preventScroll:true})
- m.deadline=performance.now()+20000
+ m.deadline=performance.now()+seconds*1000
  clock=setInterval(()=>{
-  if(m!==match||token!==m.turn)return
+  if(m!==match||token!==m.turn||m.pausedAt!=null)return
   const ms=m.deadline-performance.now()
   if(ms<=0)return duelAnswer(token,-1)
   document.querySelector('#timebar').value=ms
@@ -340,7 +391,7 @@ function duelAnswer(token,i,typed=''){
  stopClock()
  const left=Math.max(0,m.deadline-performance.now()),r=m.results[m.p],x=m.deck[r.length]
  const v=left<=0||i<0?null:m.recall?(typed.trim()||null):(m.options[i]??null)
- const pointsIfRight=100+Math.ceil(left/1000)
+ const pointsIfRight=100+Math.ceil(20*left/(1000*duelSeconds(m.recall)))
  const ok=m.recall?v!==null&&normalizeReply(v)===normalizeReply(x.a):v===x.a
  const result={x,v,points:ok?pointsIfRight:0,pointsIfRight}
  r.push(result)
@@ -403,31 +454,46 @@ function setMode(mode){
  recall=mode
  app.querySelectorAll?.('.modes button').forEach((el,i)=>el.setAttribute('aria-pressed',String(!!i===mode)))
 }
+let writtenReply=''
 function reveal(){
  const x=set[ix],draft=document.querySelector('#draft').value.trim()
- view(title(x)+(draft?'<small>Dit svar</small><p class="typed">'+esc(draft)+'</p>':'')+'<small>Facit</small><h2 class="result">'+esc(x.a)+'</h2>'+btn('Jeg kunne det','answer(set[ix].a)','btn main')+btn('Øv igen','answer(null)'),x.t)
+ writtenReply=draft
+ view(title(x)+(draft?'<p class="typed">Du svarede: '+esc(draft)+'</p>':'')+'<small>Facit</small><h2 class="result">'+esc(x.a)+'</h2>'+btn('Jeg kunne det','answer(set[ix].a)','btn main')+btn('Øv igen','answer(null)'),x.t)
+}
+const thoughts=[
+ 'Hvor mange træer skal der egentlig til for at lave en skov?',
+ 'Hvor mange douglastræer er der mon i Schwarzwald?',
+ 'Hvordan smager saften fra et douglastræ?',
+ 'Er træerne glade for at blive til Dinesen gulve?',
+ 'Kan man bygge et helt hus af ét eneste træ?'
+]
+let thoughtIndex=0
+function nextThought(){
+ const thought=thoughts[thoughtIndex]
+ thoughtIndex=(thoughtIndex+1)%thoughts.length
+ return thought
 }
 function home(){
  stopStory()
- if(introTimer!==null){clearTimeout(introTimer);introTimer=null}
  stopClock();match=null
  const n=active().filter(weak).length,stats=forestStats()
- view('<header class="mast"><div class="identity">'+art(7,31)+'Dinesen Academy</div>'+btn(icon('stats',17)+'Fremskridt','progress()','plain')+'</header>'+
- '<div class="poster">'+grove(stats)+'<h1>'+(stats.trees?treeCount(stats.trees):sproutLabel)+'</h1><p>Hvert rigtigt svar planter et træ i din skov.</p></div><div class="stack playMenu">'+
- btn('<svg class="play" width="18" height="20" viewBox="0 0 18 20" fill="currentColor"><path d="M1 1Q1 0 3 1L17 9Q18 10 17 11L3 19Q1 20 1 18Z"/></svg> Hurtig quiz <span class="count">10 spørgsmål</span>','start(0)','btn main')+
- btn('Emner'+icon('go'),'menu()')+(active().some(x=>customerLines[x.code])?btn('Kundens spørgsmål'+icon('go'),'customers()'):'') +btn('Duel · 2 spillere'+icon('go'),'duelMenu()')+modeSwitch()+
+ view('<header class="mast"><div class="identity">Dinesen Academy</div>'+btn(icon('stats',17)+'Fremskridt','progress()','plain')+'</header>'+
+ '<div class="poster">'+grove(stats,true)+'<div class="forestLabel"><h1>'+(stats.trees?'Du har plantet '+treeCount(stats.trees)+'.':sproutLabel)+'</h1>'+(stats.trees?'':'<p>Hvert rigtigt svar planter et træ i din skov.</p>')+'<span class="forestQuestion">'+nextThought()+'</span></div></div><div class="stack playMenu">'+
+ btn('<svg class="play" width="18" height="20" viewBox="0 0 18 20" fill="currentColor"><path d="M1 1Q1 0 3 1L17 9Q18 10 17 11L3 19Q1 20 1 18Z"/></svg> Hurtig quiz <span class="count">10 spørgsmål</span>','start(0)','btn main quick')+
+ btn('Vælg emne'+icon('go'),'menu()','btn subjects')+(active().some(x=>customerLines[x.code])?btn('Kundens spørgsmål'+icon('go'),'customers()','btn clientQuiz'):'') +btn('Duel · 2 spillere'+icon('go'),'duelMenu()','btn twoPlayers')+modeSwitch()+
  (n?btn(icon('retry',17)+'Træn fejl ('+n+')','start(2)','plain'):'')+
- '<div class="foot">'+btn('Se intro','playStory()','plain')+btn('Lås','lockApp()','plain','Lås appen')+btn(esc(profiles[current]),'profileMenu()','plain')+'</div></div>')
+ '<div class="foot">'+btn('Se intro','playStory()','plain')+btn(esc(profiles[current]),'profileMenu()','plain')+'</div></div>')
+ const bubble=app.querySelector('.forestQuestion')
+ bubble?.addEventListener('animationiteration',()=>{bubble.textContent=nextThought()})
 }
 function rows(st=false){
  return '<div>'+topics.map((l,i)=>{
- let g=group(i),n=g.filter(x=>state(x).seen&&!weak(x)).length
+ const g=group(i),n=g.filter(x=>state(x).seen>state(x).errors).length
  if(!g.length)return ''
- const label=g.length+' spørgsmål'
- return btn(mark(i,56)+'<span style="--tone:'+colors[i]+'"><b>'+l+'</b></span><small>'+(st?n+' / '+g.length+' rigtige':label)+'</small>'+icon('chev',16),'chapter('+i+','+st+')','topic')
+ return btn(mark(i,56)+'<span style="--tone:'+colors[i]+'"><b>'+l+'</b></span><small>'+n+' af '+g.length+' rigtige'+'</small>'+icon('chev',16),'chapter('+i+','+st+')','topic')
  }).join('')+'</div>'
 }
-function menu(){view(header('Emner')+'<h2>Hvad vil du øve?</h2><small>Fem spørgsmål pr. runde · '+(recall?'Uden':'Med')+' svarmuligheder</small>'+rows())}
+function menu(){view(header('Emner')+'<h2 class="magister">Hvad vil du øve?</h2><small>Fem spørgsmål pr. runde · '+(recall?'Uden':'Med')+' svarmuligheder</small>'+rows())}
 const sproutLabel='<span class="magister">Spire</span>'
 const stages=['Spire','Dit første træ','Lille douglas','Ung douglas','Kronen breder sig','Høj douglas','Fuldvoksen douglas']
 const milestones=[0,1,5,12,25,55,100]
@@ -449,17 +515,25 @@ function forestStats(){
   return sum+Math.max(0,d.seen-d.errors)
  },0)
  const duel=count(duelTrees?.[current])
- const trees=solo+duel
+ const trees=solo+duel+(db.introTree===true?1:0)
  const at=milestones.filter(target=>target<=trees).length-1
  const known=cards.filter(x=>state(x).seen>state(x).errors).length
  return {trees,solo,duel,at,known,total:cards.length}
 }
-function grove(stats){
+// Øjnenes positioner i hvert af de syv originale motiver, i lokale billedpunkter.
+function forestLife(at){
+ const [x,y,u,v,r]=[[625,537,690,557,20],[166,308,194,298,9],[340,328,360,336,7],[313,356,331,361,6],[308,388,320,391,4],[324,401,334,405,4],[302,393,309,399,4]][at]
+ const dim=at===0?1024:512
+ const eye=(a,b)=>'<circle cx="'+a+'" cy="'+b+'" r="'+r+'" fill="#fffdf5"/><ellipse cx="'+a+'" cy="'+b+'" rx="'+r*.52+'" ry="'+r*.71+'" fill="#342b1b"/>'
+ return '<svg class="awakening" viewBox="0 0 '+dim+' '+dim+'">'+eye(x,y)+eye(u,v)+'</svg>'
+}
+function grove(stats,live=false){
  const {trees,at}=stats
  // Each drawing has different whitespace above and below the figure.
  const scale=at===0?42:40
  return '<span class="meadow" aria-hidden="true"><canvas class="canopy" data-trees="'+trees+'" width="900" height="360"></canvas>'+
- '<span class="sapling" style="--sprite:'+scale+'%;--baseline:'+(at===0?89:93)+'%">'+art(at,200)+'</span></span>'
+ '<span class="sapling" style="--sprite:'+scale+'%;--baseline:'+(at===0?89:93)+'%">'+art(at,200)+(live?forestLife(at):'')+'</span>'+
+ (live?'<svg class="visitor" viewBox="0 0 70 52" stroke="#483b25" stroke-width="2" stroke-linejoin="round"><path fill="#efd29a" d="M2 41L18 29Q30 29 43 20Q53 9 61 19L68 22L61 24Q49 46 20 36L8 45L12 39Z"/><circle cx="55" cy="20" r="1"/><g class="feathers"><path fill="#98a366" d="M40 27Q33 10 5 4L13 12L4 10Q14 31 40 27Z"/><path fill="none" stroke-width="1" d="M12 9L35 25M9 14L29 24M15 21L23 24"/></g></svg>':'')+'</span>'
 }
 function drawGrove(canvas){
  const trees=Number(canvas.dataset.trees)
@@ -560,8 +634,7 @@ function customers(){
 }
 function quote(x){
  if(!x.customer)return '<small>'+x.tag+'</small><h2 class="question">'+questionText(x,recall)+'</h2>'
- const role=['D1785','D1786','D1636'].includes(x.code)?'Arkitekt':'Kunde'
- return '<div class="client"><small>'+role+' · '+x.tag+'</small><h2 class="question">»'+x.q+'«</h2></div><small>Hvad svarer du?</small>'
+ return '<div class="client"><h2 class="question">»'+x.q+'«</h2></div><small>Hvad svarer du?</small>'
 }
 function chapter(i,st=false){
  const g=group(i),n=g.filter(weak).length
@@ -611,11 +684,11 @@ function title(x){
  return '<header><div class="row">'+mark(x.t,33)+topics[x.t]+'</div><small style="margin-left:auto">'+(ix+1)+' / '+set.length+'</small>'+btn(icon('close',17),'leave()','round','Afslut runden')+'</header><div class="track">'+track+'</div>'+quote(x)
 }
 function leave(){
- if((ix||locked)&&!window.confirm('Afslut runden? Besvarede spørgsmål tæller stadig med i dine fremskridt.'))return
- if(topic<0)home()
- else chapter(topic)
+ if(ix||locked||app.querySelector('#draft')?.value.trim()||writtenReply)return exitPrompt(false)
+ home()
 }
 function ask(){
+ writtenReply=''
  locked=false
  const x=set[ix]
  if(recall)return view(title(x)+'<small>Svar højt eller skriv dit svar. Sammenlign selv med facit.</small><textarea rows="3" id="draft" placeholder="Dit svar (valgfrit)"></textarea>'+action('Vis facit','reveal()')+btn('Ved ikke','answer(null)','plain'),x.t)
@@ -624,7 +697,7 @@ function ask(){
  view(title(x)+'<div class="grow"></div>'+answers+btn('Ved ikke','answer(null)','plain'),x.t)
 }
 const format=(x,v)=>v===null?'Ved ikke':v
-const feedback=(x,v)=>'<h2 class="result">'+format(x,x.a)+'</h2>'+(v===x.a?'':'<p>Dit svar · '+format(x,v)+'</p>')+(x.h===x.a||x.h===x.a+'.'?'':'<p>'+x.h+'</p>')+'<small>'+x.code+' · Kilde · '+x.src+'</small>'
+const feedback=(x,v)=>'<h2 class="result">'+format(x,x.a)+'</h2>'+(v===x.a?'':'<p>Du svarede: '+esc(format(x,v))+'</p>')+(x.h===x.a||x.h===x.a+'.'?'':'<p>'+x.h+'</p>')
 const correct=(x,v)=>v===x.a
 function answer(v){
  if(locked||!set[ix])return
@@ -632,14 +705,14 @@ function answer(v){
  const x=set[ix],ok=correct(x,v),d=state(x)
  d.seen++;d.weak=!ok
  if(ok)score++
- else{miss.push([x,v]);d.errors++}
+ else{miss.push([x,writtenReply||v]);d.errors++}
  db[x.id]=d
  if(!warning){
   try{localStorage.setItem(profileKey(),JSON.stringify(db))}catch{warning=temporary}
  }
  const status=ok?'Helt rigtigt':'Til repetition'
  const mastery=ok?'+1 træ':'Besvaret '+d.seen+' '+(d.seen===1?'gang':'gange')
- view(title(x)+'<div class="grow"></div><div class="status '+(ok?'good':'wrong')+'">'+icon(ok?'tick':'retry')+status+'<small>'+mastery+'</small></div>'+feedback(x,v)+action(ix===set.length-1?'Se resultat':'Næste','nextQ()'),x.t)
+ view(title(x)+'<div class="grow"></div><div class="status '+(ok?'good':'wrong')+'">'+icon(ok?'tick':'retry')+status+'<small>'+mastery+'</small></div>'+feedback(x,ok?v:writtenReply||v)+action(ix===set.length-1?'Se resultat':'Næste','nextQ()'),x.t)
 }
 function nextQ(){
  if(!locked||ix>=set.length)return

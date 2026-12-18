@@ -204,7 +204,7 @@ function drawStory(t){
   },6000)
   id('storyScene').classList.toggle('challenge',challenge)
   id('storyNext').style.visibility=challenge?'hidden':''
-  id('storyNext').textContent=page===4&&!installMode()?'Gå til Dinesen Academy':'Næste'
+  id('storyNext').textContent=page===4?(installMode()?'Gem som app':'Gå til Dinesen Academy'):'Næste'
   id('storyPrev').disabled=!page
  }
  id('storyMeter').value=page+1
@@ -273,7 +273,7 @@ function installMode(){
  const ua=window.navigator?.userAgent||''
  if(/Android/i.test(ua))return 'Android'
  if(/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))return /CriOS/.test(ua)?'Chrome':'Safari'
- return ''
+ return 'Safari'
 }
 function installGuide(browser=installMode()||'Safari'){
  stopStory()
@@ -299,6 +299,7 @@ function installGuide(browser=installMode()||'Safari'){
 }
 function finishStory(){
  stopStory()
+ if(profiles[current]==='Min profil')return identify()
  if(window.location?.hash==='#intro'&&window.location.protocol.startsWith('http'))window.history.replaceState(null,'',window.location.pathname+window.location.search)
  try{localStorage.setItem(storyKey(),'yes')}catch{}
  home()
@@ -317,6 +318,10 @@ function playStory(){
 }
 
 function welcome(){
+ if(window.location?.search==='?guide=1'){
+  window.history.replaceState(null,'',window.location.pathname)
+  return installGuide()
+ }
  if(profiles[current]==='Min profil')return identify()
  if(window.location?.hash==='#intro'||!storySeen())return playStory()
  const stats=forestStats()
@@ -511,7 +516,7 @@ function home(){
  '<div class="poster">'+grove(stats,true)+'<div class="forestLabel"><h1>'+(stats.trees?'Du har plantet '+treeCount(stats.trees)+'.':sproutLabel)+'</h1>'+(stats.trees?'':'<p>Hvert rigtigt svar planter et træ i din skov.</p>')+'<span class="forestQuestion">'+nextThought()+'</span></div></div><div class="stack playMenu">'+
  btn('<svg class="play" width="18" height="20" viewBox="0 0 18 20" fill="currentColor"><path d="M1 1Q1 0 3 1L17 9Q18 10 17 11L3 19Q1 20 1 18Z"/></svg> Hurtig quiz <span class="count">10 spørgsmål</span>','start(0)','btn main quick')+
  btn('Vælg emne'+icon('go'),'menu()','btn subjects')+(active().some(x=>customerLines[x.code])?btn('Kundens spørgsmål'+icon('go'),'customers()','btn clientQuiz'):'') +btn('Duel · 2 spillere'+icon('go'),'duelMenu()','btn twoPlayers')+modeSwitch()+
- '<div class="foot">'+btn('Se intro igen','playStory()','plain')+btn(esc(profiles[current]),'profileMenu()','plain')+'</div></div>')
+ '<div class="foot">'+btn('Se intro igen','playStory()','plain')+(installMode()?btn('Gem som app','installGuide()','plain guideLink'):'')+btn(esc(profiles[current]),'profileMenu()','plain')+'</div></div>')
  const bubble=app.querySelector('.forestQuestion')
  bubble?.addEventListener('animationiteration',()=>{bubble.textContent=nextThought()})
 }

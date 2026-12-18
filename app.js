@@ -194,8 +194,8 @@ function drawStory(t){
   const challenge=page===1
   id('storyHello').hidden=page!==0
   if(s.hintTimer!=null)clearTimeout(s.hintTimer)
-  const body=challenge?'<div class="practice"><small>Øverunde</small><p>'+storyPages[1][2]+'</p><h2 class="question">'+esc(founding.q)+'</h2>'+
-   btn('<i aria-hidden="true">A)</i>'+esc(founding.a),'answerIntro()','choice','A) '+esc(founding.a))+
+  const body=challenge?'<div class="practice"><p>'+storyPages[1][2]+'</p><h2 class="question">'+esc(founding.q)+'</h2>'+
+   btn('<i aria-hidden="true">A</i>'+esc(founding.a),'answerIntro()','choice','A '+esc(founding.a))+
    '<div id="practiceHint" role="status"></div></div>':
    '<h2>'+storyPages[page][1]+'</h2><p>'+storyPages[page][2]+'</p>'
   id('storyText').innerHTML=body
@@ -204,7 +204,7 @@ function drawStory(t){
   },6000)
   id('storyScene').classList.toggle('challenge',challenge)
   id('storyNext').style.visibility=challenge?'hidden':''
-  id('storyNext').textContent=page===4?'Gå til Dinesen Academy':'Næste'
+  id('storyNext').textContent=page===4&&!installMode()?'Gå til Dinesen Academy':'Næste'
   id('storyPrev').disabled=!page
  }
  id('storyMeter').value=page+1
@@ -262,11 +262,40 @@ function storyStep(dir,answered=false){
  const s=story
  if(!s||(s.page===1&&dir>0&&!answered))return
  const next=Math.max(0,s.page+dir)
- if(next===storyPages.length)return finishStory()
+ if(next===storyPages.length)return installMode()?installGuide():finishStory()
  if(s.frame!=null)cancelAnimationFrame(s.frame)
  s.time=storyPages[next][0];s.last=null
  drawStory(s.time)
  if(!s.paused)s.frame=requestAnimationFrame(storyTick)
+}
+function installMode(){
+ if(window.navigator?.standalone||window.matchMedia?.('(display-mode: standalone)').matches)return ''
+ const ua=window.navigator?.userAgent||''
+ if(/Android/i.test(ua))return 'Android'
+ if(/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))return /CriOS/.test(ua)?'Chrome':'Safari'
+ return ''
+}
+function installGuide(browser=installMode()||'Safari'){
+ stopStory()
+ const android=browser==='Android'
+ const share='<path d="M12 16V2m-5 5 5-5 5 5M7 10H4v12h16V10h-3"/>'
+ const more='<path d="M12 5h.1M12 12h.1M12 19h.1" stroke-width="4"/>'
+ const plus='<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 7v10M7 12h10"/>'
+ const tick='<circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/>'
+ const step=(symbol,title,detail)=>'<li><span><svg aria-hidden="true" viewBox="0 0 24 24">'+symbol+'</svg></span><div><strong>'+title+'</strong><p>'+detail+'</p></div></li>'
+ const tabs=['Safari','Chrome'].map(b=>'<button aria-pressed="'+(browser===b)+'" onclick="installGuide(\''+b+'\')">'+b+'</button>').join('')
+ view(`<header>${btn('Spring over','finishStory()','plain')}<small>${android?'Android · Chrome':'iPhone'}</small></header>
+ <div class="installGuide">
+ <div class="appTile" aria-hidden="true">${art(1,84)}</div>
+ <h2 class="magister">Gem spillet som app</h2>
+ ${android?'':'<div class="browserTabs">'+tabs+'</div>'}
+ <ol>
+ ${step(android?more:share,android?'Åbn menuen':'Tryk på Del',android?'Tryk på de tre prikker øverst til højre i Chrome.':browser==='Chrome'?'Find firkanten med pilen til højre i adresselinjen.':'Find firkanten med pilen. Tryk først på …, hvis du ikke kan se den.')}
+ ${step(plus,android?'Føj til startskærm':'Føj til hjemmeskærm',android?'Vælg punktet i menuen og derefter Installér.':'Rul ned i listen og tryk på punktet med plusset. Det kan også hedde Føj til startskærm.')}
+ ${step(tick,android?'Bekræft installationen':'Tryk på Tilføj',android?'Åbn spillet fra træet på startskærmen.':'Slå først <b>Åbn som webapp</b> til, hvis du ser valget. Find så træet på hjemmeskærmen.')}
+ </ol>
+ <small>Første gang du åbner appen, skal du måske indtaste koden igen. Spil fra ikonet hver gang, så din skov vokser samme sted.</small>
+ </div>${btn('Gå til Dinesen Academy '+icon('go'),'finishStory()','btn main')}`)
 }
 function finishStory(){
  stopStory()

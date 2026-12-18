@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f8f6ef">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="apple-touch-icon" href="./icon180.png">
+<link rel="apple-touch-icon" href="./icon180.png?v=4bde6211cd026e97">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
@@ -150,7 +150,7 @@ h1{font-size:clamp(52px,15vw,80px)}
 .screen h3{margin:8px 0 0;font-weight:500;letter-spacing:-.04em;font-size:25px}
 .client{padding:21px;background:#e2e8de;border-radius:19px 19px 19px 2px;color:#23483b}
 .client h2{margin-top:10px;font-size:clamp(24px,6.6vw,32px);line-height:1.16;letter-spacing:-.025em}
-.drawing{display:inline-block;width:var(--diam);height:auto;aspect-ratio:1;flex:none;mix-blend-mode:multiply;background-image:url(wood.webp?v=7a6842e4dd88ff10);background-size:500% 500%;background-repeat:no-repeat;pointer-events:none}
+.drawing{display:inline-block;width:var(--diam);height:auto;aspect-ratio:1;flex:none;mix-blend-mode:multiply;background-image:url(wood.webp?v=4bde6211cd026e97);background-size:500% 500%;background-repeat:no-repeat;pointer-events:none}
 .topic .drawing{flex:none}
 .welcome{text-align:center;color:#23483b}
 .welcome{margin:auto;display:grid;justify-items:center;gap:14px;transition:opacity .45s}
@@ -240,7 +240,27 @@ h1{font-size:clamp(52px,15vw,80px)}
 #storyScene.challenge{max-height:min(25svh,200px)}
 #storyHello[hidden]{display:none}
 #storyScene.challenge + #storyText{width:100%;text-align:left;color:var(--ink)}
-#storyText .practice small{font-size:14px;letter-spacing:0}
+.installGuide{margin:auto 0;text-align:center;color:#23483b}
+.installGuide h2{font-size:clamp(26px,7vw,34px);margin:14px 0}
+.appTile{width:84px;margin:auto;overflow:hidden;border-radius:20px;background:#f8f6ef;box-shadow:0 3px 12px #362a181c;line-height:0}
+.browserTabs{display:flex;padding:4px;background:var(--faint);border-radius:16px}
+.browserTabs button{flex:1;text-align:center;border-radius:13px;font-size:16px}
+.browserTabs [aria-pressed=true]{background:white;box-shadow:0 1px 5px #362a181c}
+.installGuide ol{padding:0;text-align:left;list-style:none;margin:clamp(16px,3svh,32px) 0;display:grid;gap:clamp(14px,2.6svh,24px)}
+.installGuide li{display:flex;align-items:flex-start;gap:15px;font-size:18px}
+.installGuide li p{font-size:15px;line-height:1.35;margin:4px 0 0;color:#435649}
+.installGuide li span{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:15px;background:#ebe3cf}
+.installGuide svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.installGuide small{display:block;font-size:14px;line-height:1.4}
+@media(prefers-reduced-motion:no-preference){
+ .installGuide li span{animation:tapGuide 7.5s ease-in-out infinite}
+ .installGuide li:nth-child(2) span{animation-delay:2.5s}
+ .installGuide li:nth-child(3) span{animation-delay:5s}
+ .appTile{animation:appArrives .55s ease-out}
+}
+@keyframes tapGuide{0%,30%,100%{transform:scale(1);background:#ebe3cf}8%,20%{transform:scale(1.09);background:#f7b564;box-shadow:0 0 0 5px #f7b56430}}
+@keyframes appArrives{from{transform:translateY(12px) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
+
 #storyText .practice p{font-size:16px;line-height:1.35;color:#435649;margin:5px 0 0}
 .practice .question{margin:clamp(16px,3svh,30px) 0 18px}
 #practiceHint{min-height:2.7em;margin-top:10px;font-size:15px;line-height:1.35;color:#435649;text-align:center;text-wrap:balance}
@@ -273,7 +293,7 @@ h1{font-size:clamp(52px,15vw,80px)}
 
 .academyLogin{width:min(100%,480px);margin-inline:auto;justify-content:center;gap:clamp(20px,5svh,48px)}
 .academyLogin h1{font-size:clamp(30px,8vw,42px);letter-spacing:-.03em;color:#23483b;text-align:center}
-.academyLogin .drawing{display:block;width:min(205px,31svh);margin:0 auto 6px;background-size:250% 250%;background-position:0 0}
+.academyLogin .drawing{display:block;width:min(205px,31svh);margin:0 auto 6px;background-size:500% 500%;background-position:50% 0}
 .academyLogin label{color:var(--ink);font-size:16px}
 .academyLogin input#pass{padding:15px;border-radius:14px}
 .academyLogin .btn{min-height:56px;background:var(--bark)}
@@ -288,7 +308,7 @@ h1{font-size:clamp(52px,15vw,80px)}
   <label for="pass">Adgangskode</label>
   <input id="pass" type="password" name="password" required autocapitalize="off" autocomplete="current-password" spellcheck="false">
   <button class="btn main" type="submit">Lås op <span aria-hidden="true">→</span></button>
-  <small class="center" id="issue" role="alert"></small><small class="center" data-offline>Forbereder offlinebrug …</small>
+  <small class="center" id="issue" role="alert"></small>
  </form>
 </section>
-</main><script src="./start.js?v=7a6842e4dd88ff10"></script></body></html>
+</main><script src="./start.js?v=4bde6211cd026e97"></script></body></html>

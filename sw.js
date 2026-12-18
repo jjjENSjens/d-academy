@@ -1,6 +1,6 @@
 const scope=self.registration.scope
 const prefix='indefra:'+scope+':'
-const version='6bbaf0c2abdd6839',cacheName=prefix+version
+const version='d5242031e1f0c629',cacheName=prefix+version
 const files=["data.bin","app.js","start.js","manifest.webmanifest","index.html","icon180.png","icon192.png","icon512.png","wood.webp"].map(name=>new URL(name,scope).href)
 const index=new URL('index.html',scope).href
 self.addEventListener('install',event=>event.waitUntil((async()=>{

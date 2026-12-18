@@ -1,8 +1,8 @@
 {
-  "name": "Indefra",
-  "short_name": "Indefra",
+  "name": "Dinesen Academy",
+  "short_name": "Academy",
   "lang": "da",
-  "start_url": "./",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "theme_color": "#f8f6ef",
@@ -18,5 +18,6 @@
       "sizes": "512x512",
       "type": "image/png"
     }
-  ]
+  ],
+  "id": "./"
 }

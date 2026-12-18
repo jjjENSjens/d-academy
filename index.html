@@ -10,9 +10,10 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Indefra</title>
+<title>Dinesen Academy</title>
 <style>
-
+@font-face{font-family:Magister;src:local("Magister ST Medium"),local("MagisterST-Medium");font-weight:500;font-display:swap}
+@font-face{font-family:Atlas;src:local("Atlas Grotesk Regular"),local("AtlasGrotesk-Regular");font-display:swap}
 :root{--ink:#212421;--paper:#f8f6ef;--muted:#656861;--faint:#e8e7de;--accent:#fa5b36;background:var(--paper);color:var(--ink);font:16px/1.4 Atlas,"Helvetica Neue",Arial,sans-serif}
 *{box-sizing:border-box}
 body,h1,h2,p{margin:0}
@@ -114,5 +115,133 @@ article .result{font-size:clamp(23px,6.4vw,32px)}
  .status{margin-top:8px}
  .choice{padding:9px 12px}
 }
+.editor{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+textarea,.editor select,.editor input:not([type=checkbox]){width:100%;min-width:0;font:inherit;font-size:16px;padding:11px;color:var(--ink);background:#fffdf7;border:1px solid #cccfc4;border-radius:9px;cursor:auto}
+textarea{resize:vertical}
+.editor label,.note{font-size:14px;color:var(--muted)}
+.editor label select{margin-top:4px}
+.editor input[type=checkbox]{appearance:auto;width:18px;height:18px;vertical-align:middle;accent-color:#217860}
+.filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.editor .row,.pager{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.remove{color:#963323;min-height:42px}
+.entry{margin:14px 0;padding:20px 0 0;border-top:1px solid #d6d6cb}
+.solution{color:#15634f}
+.note{margin:0;padding:0;border:0}
+.note summary{padding:7px 0}
+.typed,.solution,.btn,.entry{overflow-wrap:anywhere}
+.typed{white-space:pre-wrap}
+
+.modes,.foot,.timer,.scoreline{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.modes{background:var(--faint);border-radius:14px;padding:4px;gap:3px;margin-bottom:6px}
+.modes button{flex:1;font-size:14px;text-align:center;padding:5px;border-radius:11px}
+.modes [aria-pressed=true]{background:var(--paper);box-shadow:0 1px 5px #21242122}
+.timer progress{flex:1;min-width:0;accent-color:var(--tone)}
+.timer b{font-variant-numeric:tabular-nums;min-width:4ch}
+.scoreline{display:grid;grid-template-columns:1fr auto;border-top:1px solid var(--faint);padding:16px 0}
+.scoreline b,.player,.foot button,h2{overflow-wrap:anywhere;min-width:0}
+.foot button{font-size:14px}
+.art{height:clamp(115px,23svh,240px)}
+.poster{gap:10px;padding:4px 0}
+h1{font-size:clamp(52px,15vw,80px)}
+.client h2{font-weight:400}
+.treestats{display:grid;grid-template-columns:repeat(3,1fr);padding:15px 0;border-block:1px solid #d5d9cc;text-align:center}
+.treestats b{display:block;font-size:29px;font-weight:500;letter-spacing:-.04em}
+.treestats div+div{border-left:1px solid #d5d9cc}
+.treestats small{font-size:13px}
+.screen h3{margin:8px 0 0;font-weight:500;letter-spacing:-.04em;font-size:25px}
+.client{padding:21px;background:#e2e8de;border-radius:19px 19px 19px 2px;color:#23483b}
+.client h2{margin-top:10px;font-size:clamp(24px,6.6vw,32px);line-height:1.16;letter-spacing:-.025em}
+.drawing{display:inline-block;width:var(--diam);height:auto;aspect-ratio:1;flex:none;mix-blend-mode:multiply;background-image:url(wood.webp?v=6bbaf0c2abdd6839);background-size:500% 500%;background-repeat:no-repeat;pointer-events:none}
+.topic .drawing{flex:none}
+.welcome{text-align:center;color:#23483b}
+.welcome{margin:auto;display:grid;justify-items:center;gap:14px;transition:opacity .45s}
+.welcome.out{opacity:0}
+.welcome small{letter-spacing:.18em;font-size:12px}
+.welcome h2,.welcome h3,.poster h1,.forestSummary h2,.detail h2{font-weight:normal;letter-spacing:-.045em;overflow-wrap:anywhere}
+.welcome h3{font-size:34px}
+.welcome .plain{margin-top:24px}
+.growthnews{background:#e2e8de;color:#23483b;font-size:17px;padding:10px;justify-content:flex-start}
+.growthnews small{display:block}
+.growthnews svg{margin-left:auto}
+.foot .plain{max-width:52%;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.welcome{transition:none}}
+
+
+.summary .drawing{display:block;width:20px;height:20px}
+@media(max-width:390px){.topic .drawing{width:41px}.topic small{white-space:normal;max-width:84px}.topic b{font-size:17px}.topic{gap:7px}.summary .drawing{width:15px;height:15px}}
+.welcome,.topic,.detail,.poster,.meadow{background:var(--paper)}
+.mast{gap:6px;flex-shrink:0;background:var(--paper)}
+.mast .identity,.magister{font-family:Magister,serif;font-weight:500;letter-spacing:-.02em}
+.mast .identity{font-size:clamp(17px,5.2vw,23px);gap:6px;white-space:nowrap}
+.welcome .magister,#storyText .magister{font-size:17px}
+.byline .magister{font-size:15px}
+.mast .plain{font-size:clamp(13px,3.8vw,15px);gap:5px}
+.poster,.forestSummary{color:#23483b;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px}
+.poster h1,.forestSummary h2{font-size:clamp(33px,5.25svh,47px);line-height:1.04}
+.poster p,.forestSummary p,.welcome p{font-size:clamp(14px,3.9vw,16px);text-wrap:balance;color:#435649;margin:0}
+.meadow{display:block;width:min(100%,52svh);aspect-ratio:5/2;position:relative;overflow:hidden;isolation:isolate;flex-shrink:0}
+.canopy{position:absolute;inset:0;width:100%;height:100%}
+.sapling{position:absolute;mix-blend-mode:multiply;bottom:8%;left:50%;width:var(--sprite);aspect-ratio:1;transform:translate(-50%,calc(100% - var(--baseline)))}
+.sapling .drawing{display:block;mix-blend-mode:normal;width:100%;transform-origin:50% var(--baseline);animation:sprout .55s cubic-bezier(.22,.62,.35,1) both}
+@keyframes sprout{from{transform:scale(.88);opacity:.2}}
+.forestSummary{gap:10px;padding-block:6px 12px}
+.forestSummary p{max-width:38ch}
+.playMenu .btn{min-height:clamp(51px,7svh,62px);padding-block:11px}
+.playMenu .modes{margin:0}
+.foot{border-top:1px solid #e0dfd5}
+.duelText{font-size:21px;line-height:1.32}
+.good small{color:#236047;font-size:16px}
+@media(max-width:365px){
+ .mast .identity{font-size:16px;gap:4px}
+ .mast .identity .drawing{width:24px}
+ .modes button{font-size:12px;padding:4px}
+ .playMenu .btn{padding-inline:13px;font-size:17px}
+}
+@media(max-height:780px){
+ .playMenu{gap:8px}
+ .playMenu .btn{min-height:50px;padding-block:10px}
+ .poster{padding-block:0;gap:4px}
+ .poster .meadow{width:min(100%,43svh)}
+}
+@media(max-height:690px){
+ .playMenu{gap:6px}
+ .playMenu .btn{min-height:46px;padding-block:8px}
+ .poster .meadow{width:min(100%,36svh)}
+ .poster h1{font-size:31px}
+}
+.tale{margin:auto 0;display:grid;justify-items:center;gap:8px;color:#23483b;text-align:center}
+.byline{display:flex;align-items:center;text-align:left;gap:10px;font-size:17px;overflow-wrap:anywhere}
+.byline small{display:block;font-size:13px}
+#storyScene{width:100%;height:auto;max-height:38svh}
+#storyText{min-height:180px;max-width:365px}
+#storyText small{font-size:11px;letter-spacing:.14em}
+#storyText h2{margin:12px 0;font:normal clamp(31px,8vw,42px)/1.04 Atlas,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.05em}
+#storyText p{font-size:clamp(16px,4.4vw,19px);line-height:1.42;text-wrap:pretty}
+#storyMeter{width:100%;height:5px;border:none;accent-color:#345d39}
+#storyMeter::-webkit-progress-bar{background:var(--faint)}
+#storyMeter::-webkit-progress-value{background:#345d39}
+#storyPrev:disabled{opacity:.3}
+#storyNext{color:#23483b;font-weight:600}
+@media(max-height:650px){#storyScene{max-height:31svh}#storyText{min-height:160px}}
+
+.entry{max-width:430px;justify-content:center;gap:clamp(20px,5svh,48px)}
+.entry h1{font-size:clamp(30px,8vw,42px);letter-spacing:-.03em;color:#23483b;text-align:center}
+.entry .drawing{display:block;width:min(205px,31svh);margin:0 auto 6px;background-size:250% 250%;background-position:0 0}
+.entry label{color:var(--ink);font-size:16px}
+.entry input#pass{padding:15px;border-radius:14px}
+.entry .btn{min-height:56px}
+.entry .btn:disabled{opacity:.6}
+#issue{color:#95382a;min-height:20px}
 </style></head>
-<body><main id="app"></main><script src="./start.js"></script></body></html>
+<body><main id="app">
+<section class="screen entry">
+ <div><span class="drawing" aria-hidden="true"></span><h1 class="magister">Dinesen Academy</h1></div>
+ <form class="editor" id="unlock" method="post">
+  <input type="text" name="username" autocomplete="username" value="Indefra" hidden>
+  <label for="pass">Adgangskode</label>
+  <input id="pass" type="password" name="password" required autocapitalize="off" autocomplete="current-password" spellcheck="false">
+  <button class="btn main" type="submit">Lås op <span aria-hidden="true">→</span></button>
+  <small class="center" id="issue" role="alert"></small><small class="center" data-offline>Forbereder offlinebrug …</small>
+ </form>
+</section>
+</main><script src="./start.js?v=6bbaf0c2abdd6839"></script></body></html>
